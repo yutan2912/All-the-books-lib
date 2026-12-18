@@ -1,9 +1,9 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Users\\qwe\\Desktop\\dll\u95A2\u9023\\AlltheBookLib\\",
+  "WorkspaceRootPath": "C:\\Users\\qwe\\Desktop\\Git\u95A2\u9023\\All-the-books-lib\\AlltheBookLib\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{46A63E8C-CC05-49A2-8676-4208DF77B6BE}|AlltheBookLib\\AlltheBookLib.csproj|c:\\users\\qwe\\desktop\\dll\u95A2\u9023\\allthebooklib\\allthebooklib\\class1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{46A63E8C-CC05-49A2-8676-4208DF77B6BE}|AlltheBookLib\\AlltheBookLib.csproj|c:\\users\\qwe\\desktop\\git\u95A2\u9023\\all-the-books-lib\\allthebooklib\\allthebooklib\\class1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{46A63E8C-CC05-49A2-8676-4208DF77B6BE}|AlltheBookLib\\AlltheBookLib.csproj|solutionrelative:allthebooklib\\class1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
@@ -20,9 +20,9 @@
               "$type": "Document",
               "DocumentIndex": 0,
               "Title": "Class1.cs",
-              "DocumentMoniker": "C:\\Users\\qwe\\Desktop\\dll\u95A2\u9023\\AlltheBookLib\\AlltheBookLib\\Class1.cs",
+              "DocumentMoniker": "C:\\Users\\qwe\\Desktop\\Git\u95A2\u9023\\All-the-books-lib\\AlltheBookLib\\AlltheBookLib\\Class1.cs",
               "RelativeDocumentMoniker": "AlltheBookLib\\Class1.cs",
-              "ToolTip": "C:\\Users\\qwe\\Desktop\\dll\u95A2\u9023\\AlltheBookLib\\AlltheBookLib\\Class1.cs",
+              "ToolTip": "C:\\Users\\qwe\\Desktop\\Git\u95A2\u9023\\All-the-books-lib\\AlltheBookLib\\AlltheBookLib\\Class1.cs",
               "RelativeToolTip": "AlltheBookLib\\Class1.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
