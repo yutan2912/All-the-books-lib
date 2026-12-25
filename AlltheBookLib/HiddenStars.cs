@@ -91,13 +91,13 @@ namespace AlltheBookLib
             c.OnlyPage(72, "AtB_ThumbOnly", 10000016, 10000017, 10000018);   // 速射装填: 親指専用
 
             // ===== レヴィウス =====
-            // 白虎跳躍: 混乱抵抗値の回復は最大3、脆弱付与は幕ごとに1回(=幕ごとに脆弱2まで)
+            // 白虎跳躍: 混乱抵抗値の回復は最大3、脆弱付与は幕ごとに2回(=幕ごとに脆弱4まで)
             c.Do("白虎跳躍", () =>
             {
                 Patch("Lyra_Thumb.PassiveAbility_Levius_passive2", "OnWinParrying", prefix: nameof(LeviusLeap));
             });
             c.PassiveDesc(44, "回復(最小1)", "回復(最小1・最大3)");
-            c.PassiveDesc(44, "次の幕に脆弱2付与", "次の幕に脆弱2付与(幕ごとに1回)");
+            c.PassiveDesc(44, "次の幕に脆弱2付与", "次の幕に脆弱2付与(幕ごとに2回)");
 
             // ===== シオン(キリム・フェイも同じパッシブ・バフを使うので一緒に変わる) =====
             // 解禁: 光の回復を無くして、どの段階でも忍耐と保護を1ずつ
@@ -180,11 +180,11 @@ namespace AlltheBookLib
                 Patch("Lyra_Babel.PassiveAbility_Kagura_passive2", "OnRoundStart", transpiler: nameof(KaguraQuick3));
             });
             c.PassiveDesc(24, "(幕ごとに5回まで)", "(幕ごとに3回まで)");
-            // 本体: 下2つのパッシブ(シン(心) 発散・パルス加速)を削除
-            c.RemovePassive(10000011, c.Id(27));
-            c.RemovePassive(10000011, c.Id(26));
-
             // ===== アーサー =====
+            // 本体(アーサーのページ): 下2つのパッシブ(振焼刃・呼吸法)を削除
+            // (依頼では「カグラ」の欄にあったが書き間違いで、アーサーのことだった)
+            c.RemovePassive(10000022, c.Id(72));
+            c.RemovePassive(10000022, c.Id(73));
             c.Do("切磋の最小値増加を削除", () =>
             {
                 Patch("Lyra_Babel.PassiveAbility_Arthur_passive3", "BeforeRollDice", transpiler: nameof(SessaNoMin));
@@ -415,7 +415,7 @@ namespace AlltheBookLib
                 if (mine - theirs >= 5 && behavior.card.target != null)
                 {
                     RoundCount rc = CountThisRound(__instance);
-                    if (rc.count < 1)
+                    if (rc.count < 2)
                     {
                         rc.count++;
                         behavior.card.target.bufListDetail.AddKeywordBufByEtc(KeywordBuf.Vulnerable, 2, null);
