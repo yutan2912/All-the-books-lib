@@ -32,6 +32,13 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Class1.cs" />
+    <Compile Include="AtBHelpers.cs" />
+    <Compile Include="NagiStar.cs" />
+    <Compile Include="Hana2.cs" />
+    <Compile Include="Lasuli.cs" />
+    <Compile Include="Enten.cs" />
+    <Compile Include="Tonkiti.cs" />
+    <Compile Include="HiddenStars.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

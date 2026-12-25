@@ -17,31 +17,82 @@ namespace AlltheBookLib
         // いつもの
         public override void OnInitializeMod()
         {
-            ChangeSpectralOffice();
-            // こいつは使うか分からんけど便宜上置いてる。
-            new Harmony(packageId).PatchAll();
+            // 専用ページのパッチ(BookModel_SetXmlInfo)で使うようになったから、改変より先に当てる
+            try
+            {
+                new Harmony(packageId).PatchAll();
+            }
+            catch (System.Exception e)
+            {
+                Singleton<ModContentManager>.Instance.AddErrorLog("[" + packageId + "] パッチの適用に失敗: " + e);
+            }
+            // modごとの改変はTryChange経由で呼ぶ。1つが失敗しても他のmodの改変は続く
+            TryChange("分光事務所", spectralofficeid, ChangeSpectralOffice);
+            TryChange("NagiStar", NagiStarChange.pid, NagiStarChange.Apply);
+            TryChange("ハナ協会2課", Hana2Change.pid, Hana2Change.Apply);
+            TryChange("瑠璃色の雨", LasuliChange.pid, LasuliChange.Apply);
+            TryChange("炎天事務所", EntenChange.pid, EntenChange.Apply);
+            TryChange("Tonkiti", TonkitiChange.pid, TonkitiChange.Apply);
+            TryChange("隠れた星", HiddenStarsChange.pid, HiddenStarsChange.Apply);
             RemoveError();
+        }
+        // 対象modが有効じゃない時は何もしない。改変中に失敗したらMod画面のエラーに出す
+        public static void TryChange(string modName, string modPackageId, System.Action change)
+        {
+            if (!Singleton<ModContentManager>.Instance.GetAllMods().Exists(mod =>
+                mod.activated && mod.invInfo.workshopInfo.uniqueId == modPackageId))
+            {
+                return;
+            }
+            try
+            {
+                change();
+            }
+            catch (System.Exception e)
+            {
+                Singleton<ModContentManager>.Instance.AddErrorLog("[" + packageId + "] " + modName + "の改変に失敗: " + e);
+            }
+        }
+        // パッシブの差し替え。RemoveAt(1)みたいに位置で消すと、元modの並びが変わった時に別のパッシブを消すからIDで探す
+        public static void ReplacePassive(BookXmlInfo book, LorId from, LorId to)
+        {
+            int index = book.EquipEffect.PassiveList.FindIndex(id => id == from);
+            if (index < 0)
+            {
+                throw new System.Exception("核心ページ" + book.id.id + "にパッシブ" + from.id + "が無い");
+            }
+            book.EquipEffect.PassiveList[index] = to;
+        }
+        // 専用ページの登録。本体のEquipEffect.OnlyCardはintで本体のページIDとして探されるから、modのページは入れられない
+        // だから核心ページごとに足すページをここに溜めて、BookModel_SetXmlInfoのパッチで足す
+        public static Dictionary<LorId, List<LorId>> onlyCards = new Dictionary<LorId, List<LorId>>();
+        public static void AddOnlyCard(LorId bookId, LorId cardId)
+        {
+            if (!onlyCards.TryGetValue(bookId, out List<LorId> list))
+            {
+                list = new List<LorId>();
+                onlyCards[bookId] = list;
+            }
+            if (!list.Contains(cardId))
+            {
+                list.Add(cardId);
+            }
         }
         // 今後の拡張性を考えて改変する部分はmodごとの関数にする
         public void ChangeSpectralOffice()
         {
             // コアを取得する処理
             BookXmlInfo spectralpage2 = Singleton<BookXmlList>.Instance.GetData(new LorId(spectralofficeid, 2));
-            // 元パッシブを削除
-            spectralpage2.EquipEffect.PassiveList.RemoveAt(1);
-            // 此方で用意したパッシブを挿入
-            spectralpage2.EquipEffect.PassiveList.Insert(1, new LorId(packageId, 1));
-            BookXmlInfo spectralpage10000001 = Singleton<BookXmlList>.Instance.GetData(new LorId(spectralofficeid, 10000001));
-            spectralpage10000001.EquipEffect.OnlyCard.Add(8);
-            spectralpage10000001.EquipEffect.OnlyCard.Add(10);
+            // 元パッシブ「スペクトル」(分光の1)を此方で用意したパッシブ(AlltheBookLibの1)に差し替え
+            ReplacePassive(spectralpage2, new LorId(spectralofficeid, 1), new LorId(packageId, 1));
             BookXmlInfo spectralpage10000002 = Singleton<BookXmlList>.Instance.GetData(new LorId(spectralofficeid, 10000002));
-            spectralpage10000002.EquipEffect.PassiveList.RemoveAt(1);
-            spectralpage10000002.EquipEffect.PassiveList.Insert(1, new LorId(packageId, 1));
-            spectralpage10000002.EquipEffect.OnlyCard.Add(8);
-            spectralpage10000002.EquipEffect.OnlyCard.Add(10);
-            BookXmlInfo spectralpage10000003 = Singleton<BookXmlList>.Instance.GetData(new LorId(spectralofficeid, 10000003));
-            spectralpage10000003.EquipEffect.OnlyCard.Add(8);
-            spectralpage10000003.EquipEffect.OnlyCard.Add(10);
+            ReplacePassive(spectralpage10000002, new LorId(spectralofficeid, 1), new LorId(packageId, 1));
+            // 司書用の核心ページ3種に「拡散相互反射」(8)と「極光」(10)を専用ページとして足す
+            foreach (int bookId in new int[] { 10000001, 10000002, 10000003 })
+            {
+                AddOnlyCard(new LorId(spectralofficeid, bookId), new LorId(spectralofficeid, 8));
+                AddOnlyCard(new LorId(spectralofficeid, bookId), new LorId(spectralofficeid, 10));
+            }
             // ページ自体を取る処理、今回は「閃光」
             DiceCardXmlInfo spectralid2 = ItemXmlDataList.instance.GetCardItem(new LorId(spectralofficeid, 2));
             // ページのダイスのListを取る処理。Listだから0スタートなのに注意。
@@ -61,7 +112,7 @@ namespace AlltheBookLib
             DiceCardXmlInfo spectralid8 = ItemXmlDataList.instance.GetCardItem(new LorId(spectralofficeid, 8));
             // バニラの命名法則に従って最後に_onlyを付ける
             spectralid8.Keywords.Add("SpectralOffice_only");
-            // 専用ページ化、元が専用ページ化のパッチがない等で動作しなかったら適宜此方でパッチを用意
+            // 専用ページ化。装備できる核心ページは上のAddOnlyCardで登録したもの
             spectralid8.optionList.Add(CardOption.OnlyPage);
             DiceCardXmlInfo spectralid10 = ItemXmlDataList.instance.GetCardItem(new LorId(spectralofficeid, 10));
             spectralid10.Keywords.Add("SpectralOffice_only");
@@ -91,9 +142,31 @@ namespace AlltheBookLib
             return true;
         }
     }
+    // 専用ページを足すパッチ。足すページの登録はAlltheBookLibInitializer.AddOnlyCardで
+    [HarmonyPatch(typeof(BookModel), "SetXmlInfo")]
+    public class BookModel_SetXmlInfo
+    {
+        public static void Postfix(BookModel __instance, List<DiceCardXmlInfo> ____onlyCards)
+        {
+            if (____onlyCards == null || !AlltheBookLibInitializer.onlyCards.TryGetValue(__instance.BookId, out List<LorId> cardIds))
+            {
+                return;
+            }
+            foreach (LorId cardId in cardIds)
+            {
+                DiceCardXmlInfo card = ItemXmlDataList.instance.GetCardItem(cardId, true);
+                if (card != null && !____onlyCards.Exists(x => x.id == card.id))
+                {
+                    ____onlyCards.Add(card);
+                }
+            }
+        }
+    }
     // 「循環」の初回
     public class DiceCardSelfAbility_AtB_AlterStrength2aroundCostHighlander : DiceCardSelfAbilityBase
     {
+        // ページの説明文。元modと同じく、modのスクリプトはこのDescが説明文になる
+        public static string Desc = "[使用時]「流光」状態なら、味方全体に次の幕にパワー2を付与(このページの2回目以降の使用ではパワー1)";
         public override string[] Keywords
         {
             get
@@ -120,6 +193,7 @@ namespace AlltheBookLib
     // 「循環」の2回目以降
     public class DiceCardSelfAbility_AtB_AlterStrength2aroundCostHighlander_after : DiceCardSelfAbilityBase
     {
+        public static string Desc = "[使用時]「流光」状態なら、味方全体に次の幕にパワー1を付与";
         public override string[] Keywords
         {
             get

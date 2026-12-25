@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PassiveXmlRoot xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <!-- 分光事務所「スペクトル」の差し替え先。効果はまだ決まってないので説明文は仮 -->
+  <Passive ID="1">
+    <Negative>false</Negative>
+    <IsHide>false</IsHide>
+    <Rarity>Unique</Rarity>
+    <Lock>false</Lock>
+    <CanGivePassive>true</CanGivePassive>
+    <CanReceivePassive>false</CanReceivePassive>
+    <InnerType>-1</InnerType>
+    <Cost>8</Cost>
+    <Script>AtB_AlterPrism1</Script>
+    <Name>スペクトル</Name>
+    <Desc>(調整中)</Desc>
+  </Passive>
+  <!-- NagiStar 過去の英雄の欠片「最強」の差し替え先。コスト等は起動時にバニラの「最強」から写す -->
+  <Passive ID="2">
+    <Negative>false</Negative>
+    <IsHide>false</IsHide>
+    <Rarity>Unique</Rarity>
+    <Lock>false</Lock>
+    <CanGivePassive>true</CanGivePassive>
+    <CanReceivePassive>false</CanReceivePassive>
+    <InnerType>-1</InnerType>
+    <Cost>5</Cost>
+    <Script>AtB_LegendMemory</Script>
+    <Name>伝説の記憶</Name>
+    <Desc>自分の速度ダイスの中で最も値の高いダイスを選択する。その速度ダイスの値を10増加する。</Desc>
+  </Passive>
+  <!-- NagiStar アショーカ工房「ダルマの遺志」の差し替え先。コスト等は起動時に元パッシブから写す -->
+  <Passive ID="3">
+    <Negative>false</Negative>
+    <IsHide>false</IsHide>
+    <Rarity>Unique</Rarity>
+    <Lock>false</Lock>
+    <CanGivePassive>true</CanGivePassive>
+    <CanReceivePassive>false</CanReceivePassive>
+    <InnerType>-1</InnerType>
+    <Cost>5</Cost>
+    <Script>AtB_NagiSAtC_Asoka1</Script>
+    <Name>ダルマの遺志</Name>
+    <Desc>幕の開始時、追加で光を2回復しページを2枚引く
+このキャラクターが死亡した幕の終了時、「幕の開始時にパワーとクイックを2得る。死亡時にランダムな味方にこの効果を託す」の効果をランダムな味方1名に託す</Desc>
+  </Passive>
+  <!-- NagiStar 香車組「進み続ける意志」の差し替え先。コスト等は起動時に元パッシブから写す -->
+  <Passive ID="4">
+    <Negative>false</Negative>
+    <IsHide>false</IsHide>
+    <Rarity>Unique</Rarity>
+    <Lock>false</Lock>
+    <CanGivePassive>true</CanGivePassive>
+    <CanReceivePassive>false</CanReceivePassive>
+    <InnerType>-1</InnerType>
+    <Cost>5</Cost>
+    <Script>AtB_NagiSAtC_Kyosha1</Script>
+    <Name>進み続ける意志</Name>
+    <Desc>幕の開始時、追加で光を2回復しページを2枚引く
+このキャラクターが死亡した幕の終了時、「速度が5増加し、速度ダイス スロット+1。死亡時にランダムな味方にこの効果を託す」の効果をランダムな味方1名に託す</Desc>
+  </Passive>
+</PassiveXmlRoot>
