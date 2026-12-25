@@ -236,6 +236,19 @@ namespace AlltheBookLib
             });
         }
 
+        // ダイスの種類(斬撃・貫通・打撃・防御・回避)を変える
+        public void DiceDetail(int cardId, int index, BehaviourDetail oldDetail, BehaviourDetail newDetail)
+        {
+            Do("ページ" + cardId + "の" + (index + 1) + "ダイス目の種類", () =>
+            {
+                DiceCardXmlInfo c = Card(cardId);
+                Expect(index < c.DiceBehaviourList.Count, "ダイスが" + c.DiceBehaviourList.Count + "個");
+                DiceBehaviour d = c.DiceBehaviourList[index];
+                Expect(d.Detail == oldDetail, (index + 1) + "ダイス目が" + d.Detail);
+                d.Detail = newDetail;
+            });
+        }
+
         // ダイスの削除。ずれないように大きい番号から消す。数を確認してから消す
         public void RemoveDice(int cardId, int oldCount, params int[] indexes)
         {

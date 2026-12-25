@@ -35,10 +35,26 @@ namespace AlltheBookLib
 
             // ===== 白い軌跡 =====
             c.Dice(26, 0, 7, 10, 5, 10);   // クリスタルアトリエ: 1ダイス目の回避 7-10 → 5-10
+            // 白の乱舞(18と19): 「防御」扱いの攻撃ダイスを本当の攻撃ダイス(見た目どおり斬撃・貫通・打撃)に。
+            // 防御扱いでなくなると忍耐が乗らなくなるので、忍耐は「軌跡/5」までだけ乗るようにする
+            c.Do("白の乱舞: 軌跡を探す", () =>
+            {
+                locusType = TypeOf(ns + "White_Locus.BattleUnitBuf_White_Locus");
+            });
+            foreach (int id in new int[] { 18, 19 })
+            {
+                c.DiceDetail(id, 0, BehaviourDetail.Guard, BehaviourDetail.Slash);
+                c.DiceDetail(id, 1, BehaviourDetail.Guard, BehaviourDetail.Penetrate);
+                c.DiceDetail(id, 2, BehaviourDetail.Guard, BehaviourDetail.Hit);
+                c.CardScript(id, "SyaronEgoUseDice", "AtB_SyaronEgoUseDice");
+            }
 
             // ===== 2級フィクサー =====
             // 武装解除: [マッチ勝利] → [的中]
             c.DiceScript(10, 0, "Class2_disarmament", "AtB_Class2_disarmamentHit");
+            // 斬り拓く: 2ダイス目の効果を削除、[使用時] 次の幕にパワー1(ゲーム本体の効果)
+            c.DiceScript(13, 1, "ally2strength1atk", "");
+            c.CardScript(13, "", "strength1");
             c.Dice(15, 0, 8, 17, 8, 15);   // 強固な守り: 1ダイス目 8-17 → 8-15
             c.Dice(15, 1, 3, 10, 3, 8);    // 2ダイス目 3-10 → 3-8
 
@@ -84,6 +100,27 @@ namespace AlltheBookLib
                 h.Patch(MethodOf(type, "OnRoundEndTheLast"), transpiler: new HarmonyMethod(typeof(TonkitiChange), nameof(SinOnRoundEnd)));
             });
             c.PassiveDesc(27, "混乱抵抗値を全快し、", "");
+            // 心-代行のバフ: 速度+1・バフ付与量+1 をやめて、全ダイスの最大値+1・ダメージ量+1 に
+            c.Do("心-代行のバフを最大値+1・ダメージ量+1に", () =>
+            {
+                sinType = TypeOf(onettNs + "BattleUnitBuf_Index_Onett_Sin");
+                Harmony h = new Harmony("AlltheBookLib.Tonkiti.SinBuf");
+                h.Patch(MethodOf(sinType, "GetSpeedDiceAdder"), prefix: new HarmonyMethod(typeof(TonkitiChange), nameof(SinNoSpeed)));
+                h.Patch(MethodOf(TypeOf(onettNs + "PassiveAbility_Index_Onett_Passive4"), "OnGiveKeywordBufByCard"), prefix: new HarmonyMethod(typeof(TonkitiChange), nameof(SinNoBufAdd)));
+                // シンのバフ自体はダイスの処理を持っていないので、バフ共通の処理に「シンの時だけ」足す
+                MethodInfo baseRoll = AccessTools.DeclaredMethod(typeof(BattleUnitBuf), "BeforeRollDice", new Type[] { typeof(BattleDiceBehavior) });
+                if (baseRoll == null)
+                {
+                    throw new Exception("BattleUnitBuf.BeforeRollDiceが見つからない");
+                }
+                h.Patch(baseRoll, postfix: new HarmonyMethod(typeof(TonkitiChange), nameof(SinMaxDmg)));
+            });
+            c.EffectDesc("Index_Onett_Sin", "速度が1増加。バトルページでバフを得るか付与する時、付与量+1(幕ごとに3回)", "全ダイスの最大値+1。攻撃で与えるダメージ量+1");
+
+            // 心に刻まれた傷: ダイス効果を削除(1・3・4ダイス目。2ダイス目の回避は元から効果なし)
+            c.DiceScript(55, 0, "Index_OnettDiceAbility6", "");
+            c.DiceScript(55, 2, "Index_OnettDiceAbility7", "");
+            c.DiceScript(55, 3, "Index_OnettDiceAbility8", "");
 
             // 淡々なる代行: 1ダイス目の「唯一なら威力+4」を+2に
             c.DiceScript(49, 0, "powerUpDice4highlander", "AtB_powerUpDice2highlander");
@@ -140,6 +177,46 @@ namespace AlltheBookLib
                 throw new Exception("元modのクラス" + fullName + "が見つからない");
             }
             return type;
+        }
+
+        // ---------- 白の乱舞 ----------
+        public static Type locusType;
+
+        public static int LocusStack(BattleUnitModel unit)
+        {
+            if (unit == null || locusType == null)
+            {
+                return 0;
+            }
+            BattleUnitBuf buf = unit.bufListDetail.GetActivatedBufList().Find(b => b != null && !b.IsDestroyed() && b.GetType() == locusType);
+            return buf == null ? 0 : buf.stack;
+        }
+
+        // ---------- 心-代行のバフ ----------
+        static Type sinType;
+
+        public static bool SinNoSpeed(ref int __result)
+        {
+            __result = 0;
+            return false;
+        }
+
+        public static bool SinNoBufAdd(ref int __result)
+        {
+            __result = 0;
+            return false;
+        }
+
+        public static void SinMaxDmg(BattleUnitBuf __instance, BattleDiceBehavior behavior)
+        {
+            if (behavior != null && sinType != null && __instance.GetType() == sinType && !__instance.IsDestroyed())
+            {
+                behavior.ApplyDiceStatBonus(new DiceStatBonus
+                {
+                    max = 1,
+                    dmg = 1
+                });
+            }
         }
 
         static MethodInfo MethodOf(Type type, string methodName)
@@ -428,6 +505,37 @@ namespace AlltheBookLib
             for (int i = 0; i < 9; i++)
             {
                 owner.bufListDetail.AddKeywordBufByCard(RandomUtil.SelectOne(bufs), 1, owner);
+            }
+        }
+    }
+
+    // 白の乱舞: ダイスは攻撃ダイスになった。最大値+1(軌跡10ごと)と束縛は元のまま、忍耐は「軌跡/5」までだけ威力に乗る
+    public class DiceCardSelfAbility_AtB_SyaronEgoUseDice : DiceCardSelfAbilityBase
+    {
+        public static string Desc = "軌跡の値10ごとに、このページの全ダイスの最大値+1。このページの全ダイスの威力が自分の忍耐の値だけ増加(最大で軌跡の値/5)。攻撃的中時、次の幕に束縛1 を付与";
+
+        public override string[] Keywords => new string[] { "AreaCard_Keyword", "AreaDiceAEach_Keyword", "Endurance_Keyword", "Binding_Keyword" };
+
+        public override void OnUseCard()
+        {
+            int locus = TonkitiChange.LocusStack(owner);
+            int endurance = owner.IsImmune(KeywordBuf.Endurance) ? 0 : owner.bufListDetail.GetKewordBufStack(KeywordBuf.Endurance);
+            int power = Math.Min(endurance, locus / 5);
+            if (card != null)
+            {
+                card.ApplyDiceStatBonus(DiceMatch.AllDice, new DiceStatBonus
+                {
+                    max = locus / 10,
+                    power = Math.Max(0, power)
+                });
+            }
+        }
+
+        public override void OnSucceedAreaAttack(BattleUnitModel target)
+        {
+            if (target != null)
+            {
+                target.bufListDetail.AddKeywordBufByCard(KeywordBuf.Binding, 1, owner);
             }
         }
     }

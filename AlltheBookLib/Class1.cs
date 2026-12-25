@@ -34,6 +34,8 @@ namespace AlltheBookLib
             TryChange("炎天事務所", EntenChange.pid, EntenChange.Apply);
             TryChange("Tonkiti", TonkitiChange.pid, TonkitiChange.Apply);
             TryChange("隠れた星", HiddenStarsChange.pid, HiddenStarsChange.Apply);
+            // 射影報酬ロックは「接待の削除」より後に呼ぶ(消した接待の本を必要な本に数えないため)
+            TryChange("隠れた星の射影報酬ロック", HiddenStarsChange.pid, ProjectionLock.Apply);
             RemoveError();
         }
         // 対象modが有効じゃない時は何もしない。改変中に失敗したらMod画面のエラーに出す
@@ -216,8 +218,87 @@ namespace AlltheBookLib
             }
         }
     }
+    // スペクトル: 元modと同じ「光を過剰に回復したら、溢れた分だけ他の味方の光を回復」に、幕ごとに2回までの制限を付けたもの
     public class PassiveAbility_AtB_AlterPrism1 : PassiveAbilityBase
     {
-        // 眠かったから中身は未実装
+        public const int LimitPerRound = 2;
+        int used;
+
+        public override void OnWaveStart()
+        {
+            used = 0;
+        }
+
+        public override void OnRoundEnd()
+        {
+            used = 0;
+        }
+
+        // 光を回復する直前に呼ばれる(下のパッチから)
+        public void OnRecoverPlayPoint(int value)
+        {
+            if (used >= LimitPerRound || owner == null)
+            {
+                return;
+            }
+            int over = value + owner.cardSlotDetail.PlayPoint - owner.cardSlotDetail.GetMaxPlayPoint();
+            if (over <= 0)
+            {
+                return;
+            }
+            List<BattleUnitModel> allies = BattleObjectManager.instance.GetAliveList(owner.faction).FindAll(x => x != owner);
+            if (allies.Count == 0)
+            {
+                return;
+            }
+            used++;
+            foreach (BattleUnitModel ally in allies)
+            {
+                ally.cardSlotDetail.RecoverPlayPointByCard(over);
+            }
+        }
+    }
+
+    // 光の回復を見張る。RecoverPlayPointByCard は中で RecoverPlayPoint を呼ぶので、同じ人の2回目は数えない
+    [HarmonyPatch]
+    public class AtB_AlterPrism1_RecoverPlayPoint
+    {
+        static readonly HashSet<BattlePlayingCardSlotDetail> busy = new HashSet<BattlePlayingCardSlotDetail>();
+
+        public static IEnumerable<System.Reflection.MethodBase> TargetMethods()
+        {
+            yield return AccessTools.Method(typeof(BattlePlayingCardSlotDetail), "RecoverPlayPoint", new System.Type[] { typeof(int) });
+            yield return AccessTools.Method(typeof(BattlePlayingCardSlotDetail), "RecoverPlayPointByCard", new System.Type[] { typeof(int) });
+        }
+
+        public static void Prefix(BattlePlayingCardSlotDetail __instance, int value, BattleUnitModel ____self, out bool __state)
+        {
+            __state = false;
+            if (__instance == null || value <= 0 || ____self == null || ____self.passiveDetail == null || busy.Contains(__instance))
+            {
+                return;
+            }
+            busy.Add(__instance);
+            __state = true;
+            try
+            {
+                if (____self.passiveDetail.PassiveList?.Find(x => x is PassiveAbility_AtB_AlterPrism1) is PassiveAbility_AtB_AlterPrism1 prism)
+                {
+                    prism.OnRecoverPlayPoint(value);
+                }
+            }
+            catch (System.Exception e)
+            {
+                AtBPatches.LogWarning("スペクトル: " + e);
+            }
+        }
+
+        public static void Postfix(BattlePlayingCardSlotDetail __instance, bool __state)
+        {
+            if (__state)
+            {
+                busy.Remove(__instance);
+            }
+        }
     }
 }

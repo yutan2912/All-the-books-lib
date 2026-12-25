@@ -39,6 +39,7 @@
     <Compile Include="Enten.cs" />
     <Compile Include="Tonkiti.cs" />
     <Compile Include="HiddenStars.cs" />
+    <Compile Include="ProjectionLock.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

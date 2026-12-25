@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PassiveXmlRoot xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <!-- 分光事務所「スペクトル」の差し替え先。効果はまだ決まってないので説明文は仮 -->
+  <!-- 分光事務所「スペクトル」の差し替え先。元の効果に幕ごとに2回までの制限を付けたもの -->
   <Passive ID="1">
     <Negative>false</Negative>
     <IsHide>false</IsHide>
@@ -12,7 +12,7 @@
     <Cost>8</Cost>
     <Script>AtB_AlterPrism1</Script>
     <Name>スペクトル</Name>
-    <Desc>(調整中)</Desc>
+    <Desc>光を過剰に回復した場合、味方全体の光を自身が過剰に回復した光の値だけ回復させる。(幕ごとに2回まで)</Desc>
   </Passive>
   <!-- NagiStar 過去の英雄の欠片「最強」の差し替え先。コスト等は起動時にバニラの「最強」から写す -->
   <Passive ID="2">

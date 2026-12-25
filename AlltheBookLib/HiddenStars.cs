@@ -55,20 +55,28 @@ namespace AlltheBookLib
             c.DiceScript(5, 1, "Hanaki_dice3", "AtB_Hanaki_dice3");
             c.RemoveDice(5, 3, 0);
             c.DiceScript(6, 1, "Hanaki_dice1", "");   // 卦雲貫: 反撃ダイスの効果を削除
+            c.CardScript(7, "Hanaki_page3", "AtB_Hanaki_page3");   // 呼吸: 光回復で数える武装解除ページから自分自身を除く
 
             // ===== W社 =====
             c.Dice(13, 1, 3, 9, 3, 6);    // 次元裂き: 2ダイス目 3-6
             c.Dice(15, 0, 5, 9, 5, 8);    // 過電突破: 両方 5-8、効果を「4まで消耗して威力+1、4消耗なら追加で+1」に
             c.Dice(15, 1, 5, 9, 5, 8);
             c.CardScript(15, "WarpCrew4_Card7", "AtB_WarpCrew4_Card7");
+            c.Dice(10, 0, 9, 11, 7, 9);   // CCLオーバードライブ: 7-9 / 5-11
+            c.Dice(10, 1, 5, 14, 5, 11);
+            c.Dice(14, 1, 3, 8, 3, 5);    // 整理準備: 2ダイス目 3-5
 
             // ===== リウ =====
             c.PassiveCost(33, 4, 6);      // 仲間と共にある炎: 4 → 6コスト
             c.CardScript(50, "Emeria_card1", "AtB_Emeria_card1");   // 躍進する火焰: ランダムな味方3名にパワー1
             c.CardCost(52, 2, 1);         // 一点穿削: 2 → 1コスト
+            c.Dice(46, 0, 5, 6, 5, 8);    // 火焔切: 5-8 / 4-9 / 3-8
+            c.Dice(46, 1, 5, 8, 4, 9);
+            c.Dice(46, 2, 7, 10, 3, 8);
 
             // ===== エテルナ =====
             c.OnlyPage(59, "Etelna_Only", 10000015);   // 一閃: エテルナ専用
+            c.RemoveDice(58, 4, 2);   // 死間際: 3ダイス目(斬撃 3-9)を削除
 
             // ===== カトリナ =====
             // デスペラード: 追撃させるページをコスト1以下に
@@ -145,6 +153,14 @@ namespace AlltheBookLib
                 AtBChanger.Expect(after != null && after.Length == before.Length - 1 && Array.IndexOf(after, KeywordBuf.Decay) < 0, "腐食を消せなかった");
             });
             c.AbilityDesc("Kirimu_page2", "出血・火傷・脆弱・腐食", "出血・火傷・脆弱");
+            // 神託背理(司書側): コスト減少は数値15ごとにレアリティ1つ(同じレアリティは重ならない=1枚につき最大-1)
+            c.Do("神託背理のコスト減少を15ごと・重複不可に", () =>
+            {
+                Patch("Lyra_Babel.BattleUnitBuf_Kirimu_Oracle_Hiding", "OnRoundStart", postfix: nameof(OracleHidingPick));
+                Patch("Lyra_Babel.BattleUnitBuf_Kirimu_Oracle_Hiding", "GetCardCostAdder", prefix: nameof(OracleHidingCost));
+            });
+            c.EffectDesc("KirimuBuf_Oracle_Hiding", "数値10につきランダムなレアリティのページのコストを1減少させる",
+                "数値15につきランダムなレアリティ1つのページのコストを1減少させる(同じレアリティは重複しない)");
             // EGO(Accomplir l'oracle): ランダムな効果を1つだけ、クールタイム9 → 7
             c.Do("EGOのランダム効果を1つに", () =>
             {
@@ -306,6 +322,20 @@ namespace AlltheBookLib
 
         // ---------- ハナ ----------
         static Func<BattleDiceCardModel, string, bool> hasKeyword;
+
+        // 「武装解除」キーワードを持つか(元modの判定を使う。見つからない時はページのキーワードだけ見る)
+        public static bool IsDisarmPage(BattleDiceCardModel card)
+        {
+            if (card == null)
+            {
+                return false;
+            }
+            if (hasKeyword != null)
+            {
+                return hasKeyword(card, "Disarm_Keyword");
+            }
+            return card.XmlData != null && card.XmlData.Keywords != null && card.XmlData.Keywords.Contains("Disarm_Keyword");
+        }
 
         public static bool HanakiPalmLimit(PassiveAbilityBase __instance, BattlePlayingCardDataInUnitModel curCard)
         {
@@ -518,6 +548,38 @@ namespace AlltheBookLib
         public static IEnumerable<CodeInstruction> OracleMax3RoundEnd(IEnumerable<CodeInstruction> instructions)
         {
             return ReplaceConst(instructions, 5, 3, 1, "神託代行者(幕終了時)");
+        }
+
+        // 神託背理: 幕開始時に選んだレアリティ(バフごと)
+        static readonly ConditionalWeakTable<BattleUnitBuf, List<Rarity>> oracleRarities = new ConditionalWeakTable<BattleUnitBuf, List<Rarity>>();
+
+        public static void OracleHidingPick(BattleUnitBuf __instance, BattleUnitModel ____owner)
+        {
+            List<Rarity> picked = new List<Rarity>();
+            int count = __instance.stack / 15;
+            if (____owner != null && count > 0)
+            {
+                // 元の選び方と同じく、デッキからランダムに1枚選んでそのレアリティにする(選び済みのレアリティは除く)
+                List<BattleDiceCardModel> deck = new List<BattleDiceCardModel>(____owner.allyCardDetail.GetAllDeck());
+                while (picked.Count < count && deck.Count > 0)
+                {
+                    Rarity r = RandomUtil.SelectOne(deck).GetRarity();
+                    picked.Add(r);
+                    deck.RemoveAll(x => x.GetRarity() == r);
+                }
+            }
+            oracleRarities.Remove(__instance);
+            oracleRarities.Add(__instance, picked);
+        }
+
+        public static bool OracleHidingCost(BattleUnitBuf __instance, BattleDiceCardModel card, ref int __result)
+        {
+            __result = 0;
+            if (card != null && oracleRarities.TryGetValue(__instance, out List<Rarity> picked) && picked.Contains(card.GetRarity()))
+            {
+                __result = -1;
+            }
+            return false;
         }
 
         static FieldInfo kirimPage2Bufs;
@@ -835,6 +897,28 @@ namespace AlltheBookLib
                     power = -1
                 });
             }
+        }
+    }
+
+    // 呼吸: 光の回復で数える「武装解除」ページから自分自身を除く(それ以外は元と同じ)
+    public class DiceCardSelfAbility_AtB_Hanaki_page3 : DiceCardSelfAbilityBase
+    {
+        public static string Desc = "[使用時] ページを1枚引き、この幕にて使用するこのページ以外の「武装解除」キーワードを持つページの枚数だけ光を回復(最大3)";
+
+        public override void OnUseCard()
+        {
+            owner.allyCardDetail.DrawCards(1);
+            int num = 0;
+            List<BattlePlayingCardDataInUnitModel> slots = owner.cardSlotDetail.cardAry;
+            for (int i = 0; i < slots.Count; i++)
+            {
+                BattlePlayingCardDataInUnitModel val = slots[i];
+                if (val != null && val != card && !val.isDestroyed && val.GetDiceBehaviorList().Count > 0 && HiddenStarsChange.IsDisarmPage(val.card))
+                {
+                    num++;
+                }
+            }
+            owner.cardSlotDetail.RecoverPlayPoint(Math.Min(3, num));
         }
     }
 }
