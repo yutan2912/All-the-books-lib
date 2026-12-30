@@ -1,0 +1,12 @@
+C:\Users\qwe\Desktop\Git関連\All-the-books-lib\AlltheBookLib\bin\Debug\AlltheBookLib.dll
+C:\Users\qwe\Desktop\Git関連\All-the-books-lib\AlltheBookLib\bin\Debug\AlltheBookLib.pdb
+C:\Users\qwe\Desktop\Git関連\All-the-books-lib\AlltheBookLib\bin\Debug\0Harmony.dll
+C:\Users\qwe\Desktop\Git関連\All-the-books-lib\AlltheBookLib\bin\Debug\Assembly-CSharp-nstrip.dll
+C:\Users\qwe\Desktop\Git関連\All-the-books-lib\AlltheBookLib\bin\Debug\Mono.Cecil.dll
+C:\Users\qwe\Desktop\Git関連\All-the-books-lib\AlltheBookLib\bin\Debug\MonoMod.Utils.dll
+C:\Users\qwe\Desktop\Git関連\All-the-books-lib\AlltheBookLib\bin\Debug\MonoMod.RuntimeDetour.dll
+C:\Users\qwe\Desktop\Git関連\All-the-books-lib\AlltheBookLib\obj\Debug\AlltheBookLib.csproj.AssemblyReference.cache
+C:\Users\qwe\Desktop\Git関連\All-the-books-lib\AlltheBookLib\obj\Debug\AlltheBookLib.csproj.CoreCompileInputs.cache
+C:\Users\qwe\Desktop\Git関連\All-the-books-lib\AlltheBookLib\obj\Debug\AlltheBo.F7462D04.Up2Date
+C:\Users\qwe\Desktop\Git関連\All-the-books-lib\AlltheBookLib\obj\Debug\AlltheBookLib.dll
+C:\Users\qwe\Desktop\Git関連\All-the-books-lib\AlltheBookLib\obj\Debug\AlltheBookLib.pdb
