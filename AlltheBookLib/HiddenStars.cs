@@ -41,7 +41,7 @@ namespace AlltheBookLib
             // 玄乾掌: ダイス追加を幕ごとに1回(感情レベル4以上なら2回)に
             c.Do("玄乾掌の回数制限", () =>
             {
-                MethodInfo check = AccessTools.Method(TypeOf("Lyra_Initilizer.UdjatLyraInitilizer"), "CheckCondition", new Type[] { typeof(BattleDiceCardModel), typeof(string) });
+                MethodInfo check = AccessTools.Method(TypeOf("Utility.MyUtil"), "CheckCondition", new Type[] { typeof(BattleDiceCardModel), typeof(string) });
                 if (check == null)
                 {
                     throw new Exception("キーワード判定(CheckCondition)が見つからない");

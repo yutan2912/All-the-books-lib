@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<BattleEffectTextRoot xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <effectTextList>
+    <BattleEffectText ID="SpectralOffice_only">
+      <Name>分光事務所専用バトルページ</Name>
+      <Desc>分光事務所所属のページにのみ装着可能</Desc>
+    </BattleEffectText>
+  </effectTextList>
+</BattleEffectTextRoot>
